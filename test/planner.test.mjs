@@ -22,6 +22,9 @@ test("demo contains dates and events, and is reserved from Notion", () => {
 });
 
 test("map coordinates are opt-in and bounded", () => {
+  for (const event of demoTrip.events) {
+    assert.ok(getTripCoordinates(event.url), `Missing map coordinates for ${event.id}`);
+  }
   assert.deepEqual(getTripCoordinates("https://example.org/?q=40.5%2C-16.2"), [40.5, -16.2]);
   assert.equal(getTripCoordinates("https://example.org/?q=91,0"), null);
   assert.equal(getTripCoordinates("https://example.org/?q=somewhere"), null);
