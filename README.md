@@ -40,6 +40,33 @@ npm run build
 
 測試涵蓋虛構行程、Notion 資料轉換與分流、地圖座標及分享連結簽章。建置成功會產出 `public/`。要測 Google 登入、實際讀取 Notion 或建立可撤銷的分享連結，請接續完成 Vercel 部署。
 
+## 怎麼使用與分享
+
+你在 Notion 編輯行程，在旅程網站總覽管理分享。旅伴點開有效的分享連結，免登入就能查看單趟行程。
+
+```mermaid
+flowchart TB
+    Owner(["管理者"]) -->|編輯行程| Notion["Notion 資料庫"]
+    Owner -->|Google 登入| Overview["網站總覽"]
+    Notion -. 唯讀資料 .-> Overview
+    Overview -->|分享單趟旅程| Share["單趟旅程分享頁"]
+    Guest(["旅伴"]) -->|開連結，免登入| Share
+
+    classDef person fill:#f1f5f9,stroke:#94a3b8,color:#1e293b,stroke-width:1px;
+    classDef data fill:#ecfdf5,stroke:#6ee7b7,color:#064e3b,stroke-width:1.5px;
+    classDef manage fill:#ede9fe,stroke:#a78bfa,color:#3b0764,stroke-width:1.5px;
+    classDef shared fill:#fce7f3,stroke:#f472b6,color:#831843,stroke-width:1.5px;
+
+    class Owner,Guest person;
+    class Notion data;
+    class Overview manage;
+    class Share shared;
+```
+
+- **網站總覽**供管理者和選填的登入檢視者查看所有已接入的旅程。建立與收回分享連結由管理者操作。
+- **單趟分享頁**供有效連結的持有人查看該趟行程。連結可轉寄，收回後，原連結就無法再載入行程。
+- **Notion 資料庫**由你在 Notion 設定誰可以開啟或編輯。旅程網站透過唯讀整合取得行程。
+
 ## 部署到 Vercel
 
 只想看看介面，執行上面的 `npm run demo` 就可以。要接上自己的行程，請準備 **GitHub、Vercel、Notion 和 Google Cloud** 帳號，再按這五步操作。
@@ -49,19 +76,6 @@ npm run build
 3. **設定 Google 登入。** 建立 Web OAuth 用戶端，將正式網址加上 `/api/auth/callback/google` 填到 Google 的 **Authorized redirect URIs**。
 4. **填入設定並重新部署。** 在 Vercel 連接 **Private Blob**，把 Notion、Google 和站點設定填到 **Production** 環境變數，再重新部署。變數對照表在下方。
 5. **用一筆測試行程驗收。** Google 登入後確認看得到 Notion 行程，建立分享連結並用無痕視窗開啟。收回連結後再重整，確認連結已失效。
-
-### Vercel、Notion 與 Google 如何互動
-
-```mermaid
-flowchart TD
-    Owner["管理者"] -->|開啟管理頁| App["Vercel 旅程網站"]
-    Guest["旅伴"] -->|開啟分享連結| App
-    App -->|驗證管理者身分| Google["Google OAuth"]
-    App -->|唯讀查詢旅程與行程| Notion["Notion 資料庫"]
-    App -->|讀寫分享狀態| Blob["Vercel Private Blob"]
-```
-
-管理者透過 Google 登入，Vercel 核對已授權的帳號後，再用 Notion 整合讀取旅程。旅伴開啟分享連結時，Vercel 會查驗 Private Blob 中的分享狀態。連結有效即可免登入查看單趟行程。
 
 ### 設定細節
 
