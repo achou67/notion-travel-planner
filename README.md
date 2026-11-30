@@ -42,14 +42,18 @@ npm run build
 
 ## 部署到 Vercel
 
-### 1. 匯入 repo 並取得正式網域
+只想看看介面，執行上面的 `npm run demo` 就可以。要接上自己的行程，請準備 **GitHub、Vercel、Notion 和 Google Cloud** 帳號，再按這五步操作。
 
-1. 在 GitHub fork 本 repo。有本地修改時，將修改推到自己的 fork。
-2. 在 Vercel 選 **Add New → Project**，匯入自己的 fork。專案根目錄使用 repo 根目錄，Framework Preset 選 **Other**。保留 `vercel.json` 提供的 `npm run build` 和 `public` 輸出設定。
-3. 先部署一次，取得固定的 Production 網址，例如 `https://your-project.vercel.app`。尚未填登入設定時，首頁會顯示虛構示範。若要換自有網域，先加到 Vercel，再用該網域設定後續的站點與 OAuth。
-4. 要讓旅伴免登入，使用能在無痕視窗直接開啟的正式網域。若看到 Vercel 的登入畫面，檢查該專案的 [Deployment Protection](https://vercel.com/docs/deployment-protection) 是否涵蓋正式網域。
+1. **部署一次。** Fork 本 repo，從 Vercel 的 **Add New → Project** 匯入。Framework Preset 選 **Other**，沿用 repo 的建置設定，先部署取得固定的 Production 網址。若要使用自有網域，這一步先加好。
+2. **接上 Notion。** 建立「旅程總表」和「每日行程」兩個資料庫，授權給同一個唯讀整合，取得整合密鑰與兩個 data source ID。欄位規格見下方的「Notion 欄位與授權」。
+3. **設定 Google 登入。** 建立 Web OAuth 用戶端，將正式網址加上 `/api/auth/callback/google` 填到 Google 的 **Authorized redirect URIs**。
+4. **填入設定並重新部署。** 在 Vercel 連接 **Private Blob**，把 Notion、Google 和站點設定填到 **Production** 環境變數，再重新部署。變數對照表在下方。
+5. **用一筆測試行程驗收。** Google 登入後確認看得到 Notion 行程，建立分享連結並用無痕視窗開啟。收回連結後再重整，確認連結已失效。
 
-### 2. 建立 Notion 資料庫與範例
+### 設定細節
+
+<details>
+<summary>Notion 欄位與授權</summary>
 
 建立兩個 Notion 資料庫，分別放旅程總表和每日行程。可自訂資料庫名稱，欄位名稱和型別請照表填寫。將預設的標題欄位改名即可。
 
@@ -81,13 +85,19 @@ npm run build
 2. 打開兩個原始資料庫，在各自右上角的 `⋯` 選單找到 **Connections**，選取剛建立的整合。兩邊都要授權，才能查到旅程關聯及每日行程。[Notion 整合設定](https://www.notion.com/help/create-integrations-with-the-notion-api)
 3. 在兩個資料庫的設定選單中，選 **Manage data sources → Copy data source ID**。旅程總表的值填入 `TRAVEL_TRIPS_SOURCE_ID`，每日行程的值填入 `TRAVEL_EVENTS_SOURCE_ID`。請用按鈕複製的來源 ID，網址中的頁面、資料庫或檢視 ID 無法用於這裡。[Notion 資料來源識別碼說明](https://developers.notion.com/guides/get-started/upgrade-guide-2025-09-03)
 
-### 3. 設定 Google 登入
+</details>
+
+<details>
+<summary>Google OAuth 設定</summary>
 
 1. 在自己的 Google Cloud 專案開啟 [Google Auth Platform](https://console.cloud.google.com/auth/overview)，設定 Branding 與 Audience。若使用 **External / Testing**，在 **Test users** 加入會登入的擁有者及選填的檢視者信箱。[Google OAuth 同意畫面設定](https://developers.google.com/workspace/guides/configure-oauth-consent)
 2. 在 **Clients** 建立 **Web application** 類型的 OAuth 用戶端。在 **Authorized redirect URIs** 填入正式網域加上 `/api/auth/callback/google`，例如 `https://your-project.vercel.app/api/auth/callback/google`，路徑與網域都須完全符合。[Google OAuth 用戶端設定](https://developers.google.com/identity/protocols/oauth2/web-server)
 3. 將 Client ID 及 Client Secret 分別填入 `TRAVEL_GOOGLE_CLIENT_ID`、`TRAVEL_GOOGLE_CLIENT_SECRET`。在 `TRAVEL_OWNER_EMAIL` 填會實際登入的 Google 信箱。
 
-### 4. 連接 Private Blob 並設定環境變數
+</details>
+
+<details>
+<summary>Private Blob 與環境變數</summary>
 
 在自己的 Vercel 專案 **Storage** 建立 **Private Blob** 並連接到 **Production**。新連線通常由 Vercel 注入 OIDC 與 `BLOB_STORE_ID`。若專案使用舊式讀寫權杖，填 `BLOB_READ_WRITE_TOKEN`；若走 OIDC，請將該變數留空，由 SDK 使用專案連線。[Vercel Private Blob 設定](https://vercel.com/docs/vercel-blob/private-storage)
 
@@ -114,7 +124,10 @@ npm run build
 node -p "require('node:crypto').randomBytes(32).toString('hex')"
 ```
 
-### 5. 驗收完整流程
+</details>
+
+<details>
+<summary>驗收清單與常見卡點</summary>
 
 - 用無痕視窗開啟正式站首頁，確認顯示 Google 登入，而未登入時無法在首頁看到私人旅程。
 - 用擁有者 Google 帳號登入，打開測試旅程，確認至少一筆 Notion 行程顯示在正確日期。
@@ -123,8 +136,6 @@ node -p "require('node:crypto').randomBytes(32).toString('hex')"
 
 旅伴可以轉寄有效連結。已下載的離線行程會留在原裝置，直到使用者清除離線版本或網站資料。
 
-## 常見卡點
-
 | 症狀 | 先確認 |
 | --- | --- |
 | 部署後首頁仍顯示虛構旅程 | 是否使用固定正式網域、登入相關變數是否都填到 Production、設定後是否已重新部署。如果網址帶有 `?demo=1`，請用首頁原網址重試 |
@@ -132,7 +143,9 @@ node -p "require('node:crypto').randomBytes(32).toString('hex')"
 | 登入後沒看到旅程 | Notion 整合是否可讀兩個資料庫、複製的是 data source ID、欄位名稱與型別是否相符、旅程代號與日期是否有效 |
 | 看得到旅程，卻沒有每日行程 | 行程列是否用 Relation 欄位選到這趟旅程，且日期在旅程範圍內 |
 | 擁有者可以登入，但無法建立分享連結 | Private Blob 是否已連接 Production，以及 signing key 是否為 64 字元十六進位值 |
-| 旅伴看見 Vercel 登入畫面 | 分享連結是否使用固定正式網域，以及該網域是否被 Deployment Protection 保護 |
+| 旅伴看見 Vercel 登入畫面 | 分享連結是否使用固定正式網域，以及該網域是否被 [Deployment Protection](https://vercel.com/docs/deployment-protection) 保護 |
+
+</details>
 
 ## 可貼給 AI 助手的提示詞
 
