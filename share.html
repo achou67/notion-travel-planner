@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ff8db8">
+  <title>分享行程｜旅程規劃</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+  <link rel="stylesheet" href="/schedule.css">
+  <link rel="stylesheet" href="/planner.css">
+  <script id="leaflet-script" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin async></script>
+  <script src="/share.js" type="module"></script>
+</head>
+<body>
+  <div id="root">
+    <main class="page page--trips" id="main">
+      <div id="shared-trip"><p class="state-card" role="status">正在載入分享行程…</p></div>
+    </main>
+    <button type="button" class="view-switch back-to-top" id="back-to-top" hidden><span aria-hidden="true">↑</span> 回到頂端</button>
+  </div>
+  <dialog id="editor" aria-labelledby="editor-title"><form></form></dialog>
+  <div id="notice" class="notice" role="status"></div>
+</body>
+</html>

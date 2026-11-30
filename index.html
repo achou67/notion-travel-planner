@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ff8db8">
+  <title>旅程規劃</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+  <link rel="stylesheet" href="/schedule.css">
+  <link rel="stylesheet" href="/planner.css">
+  <script id="leaflet-script" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin async></script>
+  <script src="/planner.js" type="module"></script>
+</head>
+<body>
+  <div id="root">
+    <main class="page page--trips" id="main">
+      <div id="trip-view"></div>
+    </main>
+    <details class="offline-panel" id="trip-offline" hidden>
+      <summary>離線使用</summary>
+      <div class="offline-content">
+        <p>可將這趟旅程及文字備註儲存在此裝置。地圖與外部連結需連網。</p>
+        <p data-offline-status></p>
+        <div class="offline-actions">
+          <button type="button" data-action="save-offline">儲存供離線使用</button>
+          <button type="button" data-action="clear-offline">清除離線版本</button>
+        </div>
+      </div>
+    </details>
+    <details class="offline-panel" id="local-backup" hidden>
+      <summary>資料備份</summary>
+      <div class="offline-content">
+        <p>可匯出或匯入此瀏覽器的清單。</p>
+        <div class="offline-actions">
+          <button type="button" data-action="export">匯出備份</button>
+          <button type="button" data-action="import">匯入備份</button>
+          <input id="backup-file" type="file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </details>
+    <button type="button" class="view-switch back-to-top" data-action="top"><span aria-hidden="true">↑</span> 回到頂端</button>
+  </div>
+  <dialog id="editor" aria-labelledby="editor-title"><form id="editor-form"></form></dialog>
+  <div id="notice" class="notice" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/auth/:action*",
+      "destination": "/api/travel-auth?travelAuthAction=:action*"
+    },
+    {
+      "source": "/trips/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/share/:trip/:preview",
+      "destination": "/api/share-preview?trip=:trip&preview=:preview"
+    },
+    {
+      "source": "/share",
+      "destination": "/share.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/share",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/share-preview.mjs": {
+      "includeFiles": "share.html"
+    }
+  },
+  "framework": null,
+  "outputDirectory": "public",
+  "buildCommand": "npm run build"
+}
