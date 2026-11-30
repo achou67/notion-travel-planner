@@ -50,6 +50,19 @@ npm run build
 4. **填入設定並重新部署。** 在 Vercel 連接 **Private Blob**，把 Notion、Google 和站點設定填到 **Production** 環境變數，再重新部署。變數對照表在下方。
 5. **用一筆測試行程驗收。** Google 登入後確認看得到 Notion 行程，建立分享連結並用無痕視窗開啟。收回連結後再重整，確認連結已失效。
 
+### Vercel、Notion 與 Google 如何互動
+
+```mermaid
+flowchart TD
+    Owner["管理者"] -->|開啟管理頁| App["Vercel 旅程網站"]
+    Guest["旅伴"] -->|開啟分享連結| App
+    App -->|驗證管理者身分| Google["Google OAuth"]
+    App -->|唯讀查詢旅程與行程| Notion["Notion 資料庫"]
+    App -->|讀寫分享狀態| Blob["Vercel Private Blob"]
+```
+
+管理者透過 Google 登入，Vercel 核對已授權的帳號後，再用 Notion 整合讀取旅程。旅伴開啟分享連結時，Vercel 會查驗 Private Blob 中的分享狀態。連結有效即可免登入查看單趟行程。
+
 ### 設定細節
 
 <details>
