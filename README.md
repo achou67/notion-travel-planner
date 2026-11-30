@@ -2,6 +2,25 @@
 
 可自架的 Notion 旅程規劃器。擁有者用 Google 登入，在 Notion 維護多趟旅程。旅伴用分享連結免登入查看單趟行程、備註、地圖和已設定的分帳連結。購物、行李和待確認清單各自存在使用者的瀏覽器，行程與文字備註也可以下載供離線查看。
 
+## 畫面範例
+
+### 每日行程與地圖
+
+![示範旅程的每日行程大綱，地圖上標出車站和午餐地點](docs/screenshots/daily-map.jpg)
+
+<details>
+<summary>查看旅程首頁與旅伴行李清單</summary>
+
+### 旅程首頁
+
+![旅程首頁的示範旅程卡片與旅伴視角入口](docs/screenshots/trip-home.jpg)
+
+### 免登入旅伴頁的行李清單
+
+![旅伴行李清單，顯示已勾選的證件項目和完成進度](docs/screenshots/guest-packing.jpg)
+
+</details>
+
 ## 先在本機試用
 
 需要 Git、Node.js 22 或以上，以及 npm。
