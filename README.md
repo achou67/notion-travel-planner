@@ -188,6 +188,10 @@ node -p "require('node:crypto').randomBytes(32).toString('hex')"
 最後列出正式網址，以及你實際驗過和尚待我驗證的步驟。
 ```
 
+## 致謝
+
+感謝 [roy55688](https://github.com/roy55688) 開源 [Notion Travel](https://github.com/roy55688/notion-travel)。本專案參考了原專案的 Notion 旅程呈現方式，並沿用、調整了部分行程頁樣式。相關樣式的原始著作權為 `Copyright (c) 2026 roy55688`。［[原專案 MIT 授權](https://github.com/roy55688/notion-travel/blob/main/LICENSE)］
+
 ## 授權
 
 原創程式碼採 [MIT](LICENSE)。地圖使用 Leaflet 和 OpenStreetMap。第三方資源依各自授權提供。
