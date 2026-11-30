@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { demoTrip } from "../demo.js";
+import { demoTrip, demoTrips } from "../demo.js";
 import { getTripCoordinates } from "../tripCoordinates.js";
 import { eventsForTrip, findTripRow, matchesSignature, sign, toTrip } from "../server/trips.mjs";
 import { validDates } from "../tripView.js";
@@ -15,9 +15,14 @@ const row = {
 };
 
 test("demo contains dates and events, and is reserved from Notion", () => {
-  assert.ok(validDates(demoTrip.start, demoTrip.end));
-  assert.ok(demoTrip.events.every(event => event.date >= demoTrip.start && event.date <= demoTrip.end));
-  assert.equal(toTrip({ ...row, properties: { ...row.properties, 旅程代號: rich(demoTrip.id) } }), null);
+  assert.equal(demoTrips.length, 3);
+  for (const trip of demoTrips) {
+    assert.ok(validDates(trip.start, trip.end));
+    assert.ok(trip.events.every(event => event.date >= trip.start && event.date <= trip.end));
+    assert.equal(toTrip({ ...row, properties: { ...row.properties, 旅程代號: rich(trip.id) } }), null);
+  }
+  assert.match(demoTrip.albumUrl, /^https:\/\//);
+  assert.match(demoTrip.expenseUrl, /^https:\/\//);
   assert.equal(toTrip({ ...row, properties: { ...row.properties, 時區: rich("Invalid/Zone") } }), null);
 });
 

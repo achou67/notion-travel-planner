@@ -4,18 +4,20 @@
 
 ## 畫面範例
 
-### 每日行程與地圖
+### 旅程總覽
 
-![示範旅程的每日行程大綱，地圖上標出車站和午餐地點](docs/screenshots/daily-map.jpg)
+從同一頁查看多趟旅程，點旅程卡片進入每日行程。[開啟示範總覽](https://notion-travel-rebuild-mx2pdiow.vercel.app/)
+
+![旅程總覽顯示海岸週末、城市散策與山間小旅行](docs/screenshots/trip-home.jpg)
+
+### 每日行程與旅程工具
+
+行程大綱和地圖放在一起，上方可開啟購物、行李、分帳、相簿與待確認清單。示範的分帳與相簿按鈕分別連到 Splitwise 首頁和 Wikimedia Commons 的公開相片分類。
+
+![每日行程有兩個地圖標記，上方顯示購物、行李、分帳、相簿與待確認入口](docs/screenshots/daily-map.jpg)
 
 <details>
-<summary>查看旅程首頁與旅伴行李清單</summary>
-
-### 旅程首頁
-
-![旅程首頁的示範旅程卡片與旅伴視角入口](docs/screenshots/trip-home.jpg)
-
-### 免登入旅伴頁的行李清單
+<summary>查看免登入旅伴的行李清單</summary>
 
 ![旅伴行李清單，顯示已勾選的證件項目和完成進度](docs/screenshots/guest-packing.jpg)
 
@@ -87,7 +89,7 @@ flowchart TB
 | 旅程總表欄位 | Notion 型別 | 範例或規則 |
 | --- | --- | --- |
 | 旅程名稱 | 標題（Title） | 測試海岸週末 |
-| 旅程代號 | 文字（Text） | `test-coast`。2–81 字元、首字須為小寫英文字母或數字，其餘可用小寫英數與半形連字號。每趟唯一，`demo-coast` 為保留值 |
+| 旅程代號 | 文字（Text） | `test-coast`。2–81 字元、首字須為小寫英文字母或數字，其餘可用小寫英數與半形連字號。每趟唯一，`demo-coast`、`demo-city`、`demo-mountain` 為示範保留值 |
 | 旅程日期 | 日期（Date） | 填一天或起訖日期，起訖相差最多 365 天 |
 | 地點 | 文字（Text） | 海岸小鎮，選填 |
 | 時區 | 文字（Text） | `Asia/Taipei` 等 IANA 時區，留白使用 UTC |

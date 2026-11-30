@@ -1,6 +1,6 @@
 "use strict";
 import { tripCovers } from "./tripCovers.js";
-import { demoTrip } from "./demo.js";
+import { demoTrips, isDemoTripId } from "./demo.js";
 import { readOfflineTrips, saveOfflineTrip, removeOfflineTrip } from "./offline.js";
 
 import { checklistView, clearChecklistChecks, defaultPackingList, openChecklistEditor } from "./checklist.js";
@@ -244,7 +244,7 @@ function useDemo() {
   showingDemo = true;
   storageKey = "notion-travel-planner.demo.v1";
   localRecords = readLocalRecords();
-  sharedTrips = [demoTrip];
+  sharedTrips = demoTrips;
   catalogStatus = "ready";
 }
 
@@ -297,7 +297,7 @@ async function loadCatalog() {
 }
 
 function currentDemoPath() {
-  return location.pathname.split("/")[2] === demoTrip.id;
+  return isDemoTripId(location.pathname.split("/")[2]);
 }
 
 async function manageOffline(trip, remove = false) {

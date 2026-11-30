@@ -1,4 +1,5 @@
 import { validDate, validDates } from "../tripView.js";
+import { isDemoTripId } from "../demo.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 const tripsSource = () => process.env.TRAVEL_TRIPS_SOURCE_ID;
@@ -47,7 +48,7 @@ export function toTrip(row) {
   const start = dates?.start?.slice(0, 10);
   const end = (dates?.end ?? dates?.start)?.slice(0, 10);
   const zone = text(fields.時區) || "UTC";
-  if (!title || id === "demo-coast" || !slugPattern.test(id) || !validDates(start, end)) return null;
+  if (!title || isDemoTripId(id) || !slugPattern.test(id) || !validDates(start, end)) return null;
   try { new Intl.DateTimeFormat("en", { timeZone: zone }); } catch { return null; }
   return {
     id, title, place: text(fields.地點), start, end, zone,
