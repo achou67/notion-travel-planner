@@ -1,50 +1,131 @@
 # Notion Travel Planner
 
-可自架的 Notion 旅程規劃器。旅程擁有者用 Google 登入，並在 Notion 維護行程。拿到有效分享連結的旅伴可免登入查看單趟行程。
+可自架的 Notion 旅程規劃器。擁有者用 Google 登入，在 Notion 維護多趟旅程。旅伴用分享連結免登入查看單趟行程、備註、地圖和已設定的分帳連結。購物、行李和待確認清單各自存在使用者的瀏覽器，行程與文字備註也可以下載供離線查看。
 
-- 多旅程首頁、每日行程、備註與地圖連結。
-- 購物、行李和待確認清單存於目前瀏覽器。每位旅伴可維護自己的清單。
-- 可選擇下載行程與文字備註，供同一裝置離線查看。
-- 授權擁有者可以建立及收回旅伴分享連結。
+## 先在本機試用
 
-## 本機試用
+需要 Git、Node.js 22 或以上，以及 npm。
 
-需要 Node.js 22 或以上。執行 `npm run demo`，再開啟 [http://localhost:4173](http://localhost:4173)。示範只使用虛構資料，免安裝套件，也免設定 Notion 或 Google。首頁的「查看旅伴視角」可試用免登入分享畫面。
+```sh
+git clone https://github.com/achou67/notion-travel-planner.git
+cd notion-travel-planner
+npm run demo
+```
+
+開啟 [http://localhost:4173](http://localhost:4173)。點「海岸週末」可以看行程及清單，點「查看旅伴視角」可以測試免登入介面。這個模式只讀取內建的虛構行程，免安裝依賴，也免設定帳號或環境變數。若連接埠已被使用，可在執行前用終端機設定 `PORT`。按 `Ctrl+C` 停止示範，再執行下列檢查。
+
+```sh
+npm test
+npm run build
+```
+
+測試涵蓋虛構行程、Notion 資料轉換與分流、地圖座標及分享連結簽章。建置成功會產出 `public/`。要測 Google 登入、實際讀取 Notion 或建立可撤銷的分享連結，請接續完成 Vercel 部署。
 
 ## 部署到 Vercel
 
-1. 匯入自己的 repo，採用預設的 Other 框架設定。專案內的 `vercel.json` 已定義建置指令與路由。
-2. 在 Notion 建立兩個資料庫，按照下表命名欄位。建立只需讀取內容的內部整合，授權它讀取兩個資料來源。將兩個 **data source ID**（資料來源 ID）填入環境變數。
-3. 建立 Google OAuth Web 用戶端，將 `https://你的網域/api/auth/callback/google` 加為授權的重新導向 URI，並依 Google 的發布設定授權自己的測試帳號。
-4. 在 Vercel 建立 **Private** Blob Store 並連接專案。按照 `.env.example` 填寫 Production 環境變數。 `TRAVEL_SITE_ORIGIN` 使用完整 HTTPS origin，不加路徑或尾斜線。 `TRAVEL_OWNER_EMAIL` 是允許管理分享的 Google 帳號。選填的 `TRAVEL_VIEWER_EMAIL` 可登入查閱旅程。
-5. 用下方指令產生兩組不同的隨機值，分別填入 `TRAVEL_SESSION_SECRET` 和 `TRAVEL_SITE_SIGNING_KEY`。部署後以擁有者登入並打開旅程，即可建立分享連結。
+### 1. 匯入 repo 並取得正式網域
+
+1. 在 GitHub fork 本 repo。有本地修改時，將修改推到自己的 fork。
+2. 在 Vercel 選 **Add New → Project**，匯入自己的 fork。專案根目錄使用 repo 根目錄，Framework Preset 選 **Other**。保留 `vercel.json` 提供的 `npm run build` 和 `public` 輸出設定。
+3. 先部署一次，取得固定的 Production 網址，例如 `https://your-project.vercel.app`。尚未填登入設定時，首頁會顯示虛構示範。若要換自有網域，先加到 Vercel，再用該網域設定後續的站點與 OAuth。
+4. 要讓旅伴免登入，使用能在無痕視窗直接開啟的正式網域。若看到 Vercel 的登入畫面，檢查該專案的 [Deployment Protection](https://vercel.com/docs/deployment-protection) 是否涵蓋正式網域。
+
+### 2. 建立 Notion 資料庫與範例
+
+建立兩個 Notion 資料庫，分別放旅程總表和每日行程。可自訂資料庫名稱，欄位名稱和型別請照表填寫。將預設的標題欄位改名即可。
+
+| 旅程總表欄位 | Notion 型別 | 範例或規則 |
+| --- | --- | --- |
+| 旅程名稱 | 標題（Title） | 測試海岸週末 |
+| 旅程代號 | 文字（Text） | `test-coast`。2–81 字元、首字須為小寫英文字母或數字，其餘可用小寫英數與半形連字號。每趟唯一，`demo-coast` 為保留值 |
+| 旅程日期 | 日期（Date） | 填一天或起訖日期，起訖相差最多 365 天 |
+| 地點 | 文字（Text） | 海岸小鎮，選填 |
+| 時區 | 文字（Text） | `Asia/Taipei` 等 IANA 時區，留白使用 UTC |
+| 分帳連結 | 網址（URL） | 選填，可能出現在分享頁 |
+| 相簿連結 | 網址（URL） | 選填 |
+
+| 每日行程欄位 | Notion 型別 | 範例或規則 |
+| --- | --- | --- |
+| 行程名稱 | 標題（Title） | 車站集合 |
+| 旅程 | 關聯（Relation） | 指向旅程總表，並選取「測試海岸週末」那一列 |
+| 日期 | 日期（Date） | 位於對應旅程的日期範圍內 |
+| 時間 | 文字（Text） | `10:00`，建議使用 `HH:mm` |
+| 分類 | 單選（Select） | 交通、住宿、餐飲、景點、滑雪、其他 |
+| 狀態 | 單選（Select） | 規劃中、已確認、未預定。使用「未預定」可以測試待確認入口 |
+| 排序 | 數字（Number） | `10`，選填 |
+| 地圖連結 | 網址（URL） | 選填。帶有 `q=緯度,經度` 或 `query=緯度,經度` 時可顯示地圖標記 |
+| 備註 | 文字（Text） | 選填，可加入超連結 |
+
+先新增一列虛構旅程和一列關聯到它的行程，作為部署驗收資料。接著完成 Notion 授權。
+
+1. 在 [Notion Integrations](https://www.notion.so/profile/integrations) 建立同工作區的 **Internal integration**，能力只開 **Read content**。將整合密鑰填入 `TRAVEL_NOTION_TOKEN`。
+2. 打開兩個原始資料庫，在各自右上角的 `⋯` 選單找到 **Connections**，選取剛建立的整合。兩邊都要授權，才能查到旅程關聯及每日行程。[Notion 整合設定](https://www.notion.com/help/create-integrations-with-the-notion-api)
+3. 在兩個資料庫的設定選單中，選 **Manage data sources → Copy data source ID**。旅程總表的值填入 `TRAVEL_TRIPS_SOURCE_ID`，每日行程的值填入 `TRAVEL_EVENTS_SOURCE_ID`。請用按鈕複製的來源 ID，網址中的頁面、資料庫或檢視 ID 無法用於這裡。[Notion 資料來源識別碼說明](https://developers.notion.com/guides/get-started/upgrade-guide-2025-09-03)
+
+### 3. 設定 Google 登入
+
+1. 在自己的 Google Cloud 專案開啟 [Google Auth Platform](https://console.cloud.google.com/auth/overview)，設定 Branding 與 Audience。若使用 **External / Testing**，在 **Test users** 加入會登入的擁有者及選填的檢視者信箱。[Google OAuth 同意畫面設定](https://developers.google.com/workspace/guides/configure-oauth-consent)
+2. 在 **Clients** 建立 **Web application** 類型的 OAuth 用戶端。在 **Authorized redirect URIs** 填入正式網域加上 `/api/auth/callback/google`，例如 `https://your-project.vercel.app/api/auth/callback/google`，路徑與網域都須完全符合。[Google OAuth 用戶端設定](https://developers.google.com/identity/protocols/oauth2/web-server)
+3. 將 Client ID 及 Client Secret 分別填入 `TRAVEL_GOOGLE_CLIENT_ID`、`TRAVEL_GOOGLE_CLIENT_SECRET`。在 `TRAVEL_OWNER_EMAIL` 填會實際登入的 Google 信箱。
+
+### 4. 連接 Private Blob 並設定環境變數
+
+在自己的 Vercel 專案 **Storage** 建立 **Private Blob** 並連接到 **Production**。新連線通常由 Vercel 注入 OIDC 與 `BLOB_STORE_ID`。若專案使用舊式讀寫權杖，填 `BLOB_READ_WRITE_TOKEN`；若走 OIDC，請將該變數留空，由 SDK 使用專案連線。[Vercel Private Blob 設定](https://vercel.com/docs/vercel-blob/private-storage)
+
+在 **Settings → Environment Variables** 設定下方對應值，環境選 **Production**。[環境變數範例](.env.example)
+
+| 變數 | 來源或填法 |
+| --- | --- |
+| `TRAVEL_SITE_ORIGIN` | 固定正式網域，例如 `https://your-project.vercel.app`，無尾斜線或路徑 |
+| `TRAVEL_NOTION_TOKEN` | Notion 內部整合密鑰 |
+| `TRAVEL_TRIPS_SOURCE_ID` | 旅程總表的 data source ID |
+| `TRAVEL_EVENTS_SOURCE_ID` | 每日行程的 data source ID |
+| `TRAVEL_GOOGLE_CLIENT_ID` | Google OAuth Web Client ID |
+| `TRAVEL_GOOGLE_CLIENT_SECRET` | Google OAuth Web Client Secret |
+| `TRAVEL_SESSION_SECRET` | 本機產生的一組隨機值 |
+| `TRAVEL_OWNER_EMAIL` | 擁有者 Google 信箱，可讀行程及管理分享 |
+| `TRAVEL_VIEWER_EMAIL` | 選填，一個僅能登入查閱的 Google 信箱 |
+| `TRAVEL_SITE_SIGNING_KEY` | 本機產生的另一組隨機值，須為 64 字元的十六進位字串 |
+| `BLOB_STORE_ID` | OIDC 連線由 Vercel 管理，通常會自動加入 |
+| `BLOB_READ_WRITE_TOKEN` | 僅權杖模式使用 |
+
+以下指令執行兩次，將兩個不同結果分別填入 session secret 和 signing key。請直接把真實密鑰填進 Vercel 的環境變數，避免貼到 AI 對話、README 或提交紀錄。更新變數後，從 **Deployments** 重新部署到 Production，設定才會生效。[Vercel 環境變數說明](https://vercel.com/docs/environment-variables)
 
 ```sh
 node -p "require('node:crypto').randomBytes(32).toString('hex')"
 ```
 
-| 旅程資料庫欄位 | Notion 型別 |
-| --- | --- |
-| 旅程名稱 | 標題 |
-| 旅程代號 | 文字，唯一短網址代號，限小寫英數與連字號，`demo-coast` 保留給示範 |
-| 旅程日期 | 日期，支援起訖 |
-| 地點 | 文字 |
-| 時區 | 文字，例如 `Europe/Paris`，預設 UTC |
-| 分帳連結、相簿連結 | 網址，選填 |
+### 5. 驗收完整流程
 
-| 行程資料庫欄位 | Notion 型別 |
-| --- | --- |
-| 行程名稱 | 標題 |
-| 旅程 | 關聯到旅程資料庫 |
-| 日期 | 日期 |
-| 時間 | 文字，建議 `HH:mm` |
-| 分類 | 單選，交通、住宿、餐飲、景點、滑雪或其他 |
-| 狀態 | 單選，例如規劃中、已確認或未預定 |
-| 排序 | 數字，選填 |
-| 地圖連結 | 網址，選填。若連結含經緯度查詢參數，頁面可顯示地圖標記 |
-| 備註 | 文字，支援其中的超連結 |
+- 用無痕視窗開啟正式站首頁，確認顯示 Google 登入，而未登入時無法在首頁看到私人旅程。
+- 用擁有者 Google 帳號登入，打開測試旅程，確認至少一筆 Notion 行程顯示在正確日期。
+- 點「分享連結」並建立連結，將完整網址複製到另一個未登入的無痕視窗，確認可讀取這一趟行程。
+- 回到擁有者畫面收回連結，重整旅伴頁，確認原連結已失效。
 
-持有分享連結的人可以轉寄它。分享頁會提供旅程名稱、日期、行程、備註、地圖及已設定的分帳連結。收回分享會使原連結失效。已下載的離線行程會留在該裝置，直到使用者清除離線版本或清除網站資料。
+旅伴可以轉寄有效連結。已下載的離線行程會留在原裝置，直到使用者清除離線版本或網站資料。
+
+## 常見卡點
+
+| 症狀 | 先確認 |
+| --- | --- |
+| 部署後首頁仍顯示虛構旅程 | 是否使用固定正式網域、登入相關變數是否都填到 Production、設定後是否已重新部署。如果網址帶有 `?demo=1`，請用首頁原網址重試 |
+| Google 顯示 `redirect_uri_mismatch` | Google 登記的 callback 是否精確等於 `TRAVEL_SITE_ORIGIN` + `/api/auth/callback/google` |
+| 登入後沒看到旅程 | Notion 整合是否可讀兩個資料庫、複製的是 data source ID、欄位名稱與型別是否相符、旅程代號與日期是否有效 |
+| 看得到旅程，卻沒有每日行程 | 行程列是否用 Relation 欄位選到這趟旅程，且日期在旅程範圍內 |
+| 擁有者可以登入，但無法建立分享連結 | Private Blob 是否已連接 Production，以及 signing key 是否為 64 字元十六進位值 |
+| 旅伴看見 Vercel 登入畫面 | 分享連結是否使用固定正式網域，以及該網域是否被 Deployment Protection 保護 |
+
+## 可貼給 AI 助手的提示詞
+
+```text
+請協助我從這個 repo 架設一個我自己的 Notion Travel Planner。
+先閱讀 README.md、.env.example 和 vercel.json，跑 npm test、npm run build，
+再開本機 demo，確認首頁和旅伴示範頁能載入。
+接著依 README 引導我在自己的 Vercel、Notion、Google Cloud 帳號完成設定。
+需要登入、授權或輸入真實密鑰時，告訴我操作位置與變數名稱，由我在官方介面完成。
+先用虛構測試資料驗證擁有者登入、讀取 Notion、旅伴免登入與收回連結。
+最後列出正式網址，以及你實際驗過和尚待我驗證的步驟。
+```
 
 ## 授權
 
